@@ -6,7 +6,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,13 +14,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -43,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jcube.mymoodz.model.Mood
+import com.jcube.mymoodz.ui.component.InfluenceSelector
 import com.jcube.mymoodz.ui.component.MoodGridView
 import com.jcube.mymoodz.ui.component.NoteInputView
 import com.jcube.mymoodz.util.TimeAgoFormatter
@@ -52,12 +50,13 @@ import java.util.Date
 @Composable
 fun HomeScreen(
     viewModel: MoodViewModel,
-    onNavigateToHub: () -> Unit
+    onNavigateToHub: () -> Unit = {}
 ) {
     val selectedEmoji by viewModel.selectedEmoji.collectAsState()
     val selectedColor by viewModel.selectedColor.collectAsState()
     val lastMoodEntry by viewModel.lastMoodEntry.collectAsState()
     val showSuccessToast by viewModel.showSuccessToast.collectAsState()
+    val selectedInfluences by viewModel.selectedInfluences.collectAsState()
 
     var note by remember { mutableStateOf("") }
     var now by remember { mutableStateOf(Date()) }
@@ -82,27 +81,12 @@ fun HomeScreen(
                     .padding(20.dp)
             ) {
                 // Header
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = "How are you feeling?",
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = selectedColor,
-                        modifier = Modifier.weight(1f)
-                    )
-
-                    Icon(
-                        imageVector = Icons.Default.MoreVert,
-                        contentDescription = "Hub",
-                        tint = selectedColor,
-                        modifier = Modifier
-                            .size(28.dp)
-                            .clickable { onNavigateToHub() }
-                    )
-                }
+                Text(
+                    text = "How are you feeling?",
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = selectedColor
+                )
 
                 Spacer(modifier = Modifier.height(16.dp))
 
@@ -133,6 +117,21 @@ fun HomeScreen(
                     selectedEmoji = selectedEmoji,
                     moods = Mood.ALL,
                     onMoodSelected = { viewModel.selectEmoji(it.ifEmpty { null }) }
+                )
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                // What influenced your mood?
+                Text(
+                    text = "What influenced your mood?",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = Color.Gray
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                InfluenceSelector(
+                    selectedIds = selectedInfluences,
+                    onToggle = { viewModel.toggleInfluence(it) }
                 )
 
                 Spacer(modifier = Modifier.height(20.dp))

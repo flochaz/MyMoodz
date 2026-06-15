@@ -11,6 +11,7 @@ data class MoodEntryEntity(
     val id: UUID = UUID.randomUUID(),
     val emoji: String,
     val note: String? = null,
+    val influences: String? = null,
     val timestamp: Date = Date(),
     val modifiedAt: Date? = null,
     val isPinned: Boolean = false

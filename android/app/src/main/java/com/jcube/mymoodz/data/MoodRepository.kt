@@ -8,11 +8,12 @@ class MoodRepository(private val dao: MoodDao) {
 
     val allMoods: Flow<List<MoodEntryEntity>> = dao.getAllMoods()
 
-    suspend fun saveMood(emoji: String, note: String?) {
+    suspend fun saveMood(emoji: String, note: String?, influences: String?) {
         dao.insert(
             MoodEntryEntity(
                 emoji = emoji,
                 note = note,
+                influences = influences,
                 timestamp = Date()
             )
         )
@@ -24,11 +25,12 @@ class MoodRepository(private val dao: MoodDao) {
 
     suspend fun getEntryById(id: UUID): MoodEntryEntity? = dao.getEntryById(id)
 
-    suspend fun updateMood(entry: MoodEntryEntity, newEmoji: String?, newNote: String?) {
+    suspend fun updateMood(entry: MoodEntryEntity, newEmoji: String?, newNote: String?, newInfluences: String?) {
         dao.update(
             entry.copy(
                 emoji = newEmoji ?: entry.emoji,
                 note = newNote,
+                influences = newInfluences,
                 modifiedAt = Date()
             )
         )

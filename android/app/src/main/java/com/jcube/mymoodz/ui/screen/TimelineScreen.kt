@@ -3,6 +3,7 @@ package com.jcube.mymoodz.ui.screen
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,16 +12,21 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -41,13 +47,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.jcube.mymoodz.data.MoodEntryEntity
 import com.jcube.mymoodz.model.FilterOption
 import com.jcube.mymoodz.model.Mood
 import com.jcube.mymoodz.model.SortOption
 import com.jcube.mymoodz.ui.component.CalendarView
 import com.jcube.mymoodz.ui.component.EditMoodDialog
+import com.jcube.mymoodz.ui.component.MoodEntrySheet
 import com.jcube.mymoodz.ui.component.MoodRow
 import com.jcube.mymoodz.viewmodel.MoodViewModel
 import java.time.Instant
@@ -70,6 +79,7 @@ fun TimelineScreen(
     var filterOption by remember { mutableStateOf(FilterOption.ALL) }
     var selectedDate by remember { mutableStateOf(LocalDate.now()) }
     var editingEntry by remember { mutableStateOf<MoodEntryEntity?>(null) }
+    var showMoodSheet by remember { mutableStateOf(false) }
     var now by remember { mutableStateOf(Date()) }
     var showSearch by remember { mutableStateOf(false) }
 
@@ -145,16 +155,23 @@ fun TimelineScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize()) {
             TopAppBar(
                 title = { Text("Timeline") },
                 actions = {
+                    // "+" button to add mood — always visible
+                    IconButton(onClick = { showMoodSheet = true }) {
+                        Icon(
+                            Icons.Default.Add,
+                            contentDescription = "Add mood",
+                            tint = Color(0xFF1976D2)
+                        )
+                    }
                     if (!isCalendarView) {
                         IconButton(onClick = { showSearch = !showSearch }) {
                             Icon(Icons.Default.Search, contentDescription = "Search")
                         }
-                        // Sort
                         Box {
                             IconButton(onClick = { showSortMenu = true }) {
                                 Icon(Icons.Default.ArrowDropDown, contentDescription = "Sort")
@@ -166,15 +183,11 @@ fun TimelineScreen(
                                 SortOption.entries.forEach { option ->
                                     DropdownMenuItem(
                                         text = { Text(option.label) },
-                                        onClick = {
-                                            sortOption = option
-                                            showSortMenu = false
-                                        }
+                                        onClick = { sortOption = option; showSortMenu = false }
                                     )
                                 }
                             }
                         }
-                        // Filter
                         Box {
                             IconButton(onClick = { showFilterMenu = true }) {
                                 Icon(Icons.Default.List, contentDescription = "Filter")
@@ -186,10 +199,7 @@ fun TimelineScreen(
                                 FilterOption.entries.forEach { option ->
                                     DropdownMenuItem(
                                         text = { Text(option.label) },
-                                        onClick = {
-                                            filterOption = option
-                                            showFilterMenu = false
-                                        }
+                                        onClick = { filterOption = option; showFilterMenu = false }
                                     )
                                 }
                             }
@@ -197,13 +207,6 @@ fun TimelineScreen(
                     }
                 }
             )
-        }
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
             // Segmented toggle: List / Calendar
             SingleChoiceSegmentedButtonRow(
                 modifier = Modifier
@@ -293,12 +296,26 @@ fun TimelineScreen(
                 if (filteredMoods.isEmpty()) {
                     Box(
                         contentAlignment = Alignment.Center,
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clickable { showMoodSheet = true }
                     ) {
-                        Text(
-                            text = "No mood entries yet",
-                            color = androidx.compose.ui.graphics.Color.Gray
-                        )
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(
+                                text = "No mood entries yet",
+                                color = Color.Gray,
+                                fontSize = 16.sp
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Button(
+                                onClick = { showMoodSheet = true },
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1976D2))
+                            ) {
+                                Icon(Icons.Default.Add, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("Add your first mood", color = Color.White)
+                            }
+                        }
                     }
                 } else {
                     LazyColumn(
@@ -320,17 +337,40 @@ fun TimelineScreen(
                 }
             }
         }
+
+        // Floating "+" button — positioned at bottom-end of the Box
+        FloatingActionButton(
+            onClick = { showMoodSheet = true },
+            containerColor = Color(0xFF1976D2),
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(16.dp)
+        ) {
+            Icon(
+                Icons.Default.Add,
+                contentDescription = "Add mood",
+                tint = Color.White,
+                modifier = Modifier.size(28.dp)
+            )
+        }
     }
 
     // Edit dialog
     editingEntry?.let { entry ->
         EditMoodDialog(
             entry = entry,
-            onSave = { newEmoji, newNote ->
-                viewModel.updateMood(entry, newEmoji, newNote.ifBlank { null })
+            onSave = { newEmoji, newNote, newInfluences ->
+                viewModel.updateMood(entry, newEmoji, newNote.ifBlank { null }, newInfluences.ifBlank { null })
                 editingEntry = null
             },
             onDismiss = { editingEntry = null }
         )
     }
+
+    // Mood entry bottom sheet
+    MoodEntrySheet(
+        viewModel = viewModel,
+        visible = showMoodSheet,
+        onDismiss = { showMoodSheet = false }
+    )
 }

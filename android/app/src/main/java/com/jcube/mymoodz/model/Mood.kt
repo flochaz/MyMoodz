@@ -48,3 +48,32 @@ enum class FilterOption(val label: String) {
     THIS_WEEK("This Week"),
     THIS_MONTH("This Month")
 }
+
+data class Influence(
+    val emoji: String,
+    val label: String,
+    val id: String
+) {
+    companion object {
+        val ALL = listOf(
+            Influence("🏃", "Sport", "sport"),
+            Influence("❤️", "Love", "love"),
+            Influence("🎉", "Party", "party"),
+            Influence("👫", "Friendship", "friendship"),
+            Influence("👶", "Kids", "kids"),
+            Influence("💼", "Work", "work"),
+            Influence("🎵", "Music", "music"),
+            Influence("📚", "Study", "study"),
+            Influence("🍔", "Food", "food"),
+            Influence("🌿", "Nature", "nature"),
+            Influence("🎮", "Gaming", "gaming"),
+            Influence("✈️", "Travel", "travel")
+        )
+
+        fun fromIds(ids: String?): List<Influence> {
+            if (ids.isNullOrBlank()) return emptyList()
+            val idSet = ids.split(",").map { it.trim() }.toSet()
+            return ALL.filter { it.id in idSet }
+        }
+    }
+}

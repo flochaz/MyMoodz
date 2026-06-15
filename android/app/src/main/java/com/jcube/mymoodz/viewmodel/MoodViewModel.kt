@@ -18,6 +18,10 @@ class MoodViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository: MoodRepository
 
+    // Selected influences
+    private val _selectedInfluences = MutableStateFlow<Set<String>>(emptySet())
+    val selectedInfluences: StateFlow<Set<String>> = _selectedInfluences.asStateFlow()
+
     // All moods reactive stream
     private val _allMoods = MutableStateFlow<List<MoodEntryEntity>>(emptyList())
     val allMoods: StateFlow<List<MoodEntryEntity>> = _allMoods.asStateFlow()
@@ -57,13 +61,21 @@ class MoodViewModel(application: Application) : AndroidViewModel(application) {
         _selectedColor.value = if (emoji != null) Mood.colorForEmoji(emoji) else Color.Gray
     }
 
+    fun toggleInfluence(influence: String) {
+        val current = _selectedInfluences.value.toMutableSet()
+        if (current.contains(influence)) current.remove(influence) else current.add(influence)
+        _selectedInfluences.value = current
+    }
+
     fun saveMood(note: String) {
         val emoji = _selectedEmoji.value ?: return
+        val influences = _selectedInfluences.value.takeIf { it.isNotEmpty() }?.joinToString(",")
         viewModelScope.launch {
-            repository.saveMood(emoji, note.ifBlank { null })
+            repository.saveMood(emoji, note.ifBlank { null }, influences)
             refreshLastMood()
             _selectedEmoji.value = null
             _selectedColor.value = Color.Gray
+            _selectedInfluences.value = emptySet()
             _showSuccessToast.value = true
             kotlinx.coroutines.delay(2000)
             _showSuccessToast.value = false
@@ -76,9 +88,9 @@ class MoodViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun updateMood(entry: MoodEntryEntity, newEmoji: String?, newNote: String?) {
+    fun updateMood(entry: MoodEntryEntity, newEmoji: String?, newNote: String?, newInfluences: String?) {
         viewModelScope.launch {
-            repository.updateMood(entry, newEmoji, newNote)
+            repository.updateMood(entry, newEmoji, newNote, newInfluences)
         }
     }
 

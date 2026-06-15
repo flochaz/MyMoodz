@@ -18,16 +18,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.jcube.mymoodz.data.MoodEntryEntity
+import com.jcube.mymoodz.model.Influence
 import com.jcube.mymoodz.model.Mood
 
 @Composable
 fun EditMoodDialog(
     entry: MoodEntryEntity,
-    onSave: (String, String) -> Unit,
+    onSave: (String, String, String) -> Unit,
     onDismiss: () -> Unit
 ) {
     var selectedEmoji by remember { mutableStateOf(entry.emoji) }
     var note by remember { mutableStateOf(entry.note ?: "") }
+    val initialInfluences = remember(entry) {
+        entry.influences?.split(",")?.map { it.trim() }?.toSet() ?: emptySet()
+    }
+    var selectedInfluenceIds by remember { mutableStateOf(initialInfluences) }
 
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
@@ -49,6 +54,20 @@ fun EditMoodDialog(
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
+                    text = "Influences",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Color.Gray
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                InfluenceSelector(
+                    selectedIds = selectedInfluenceIds,
+                    onToggle = { id ->
+                        selectedInfluenceIds = if (id in selectedInfluenceIds)
+                            selectedInfluenceIds - id else selectedInfluenceIds + id
+                    }
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
                     text = "Edit Note",
                     style = MaterialTheme.typography.labelMedium,
                     color = Color.Gray
@@ -63,7 +82,10 @@ fun EditMoodDialog(
         },
         confirmButton = {
             Button(
-                onClick = { onSave(selectedEmoji, note) },
+                onClick = {
+                    val influencesStr = selectedInfluenceIds.takeIf { it.isNotEmpty() }?.joinToString(",") ?: ""
+                    onSave(selectedEmoji, note, influencesStr)
+                },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFF1976D2)
                 )

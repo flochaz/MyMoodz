@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jcube.mymoodz.data.MoodEntryEntity
+import com.jcube.mymoodz.model.Influence
 import com.jcube.mymoodz.model.Mood
 import com.jcube.mymoodz.util.TimeAgoFormatter
 import java.util.Date
@@ -134,6 +135,31 @@ fun MoodRow(
                 color = if (entry.isPinned) moodColor.copy(alpha = 0.9f)
                         else Color(0xFF795548)
             )
+        }
+
+        // Show influences
+        val influences = Influence.fromIds(entry.influences)
+        if (influences.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                influences.forEach { inf ->
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(moodColor.copy(alpha = 0.1f))
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(text = inf.emoji, fontSize = 12.sp)
+                        Spacer(modifier = Modifier.width(2.dp))
+                        Text(
+                            text = inf.label,
+                            fontSize = 11.sp,
+                            color = moodColor.copy(alpha = 0.8f)
+                        )
+                    }
+                }
+            }
         }
     }
 }
